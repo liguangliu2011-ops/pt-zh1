@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>中葡同传</title>
+
+  <!-- 手机全屏 Web App / PWA 配置标签 -->
+  <meta name="application-name" content="中葡同传" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="中葡同传" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- 内置矢量桌面图标 (SVG Data URI，添加到主屏幕时显示) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Crect x='22' y='28' width='68' height='124' rx='18' fill='%231d4ed8'/%3E%3Crect x='90' y='28' width='68' height='124' rx='18' fill='%23047857'/%3E%3Ctext x='56' y='103' text-anchor='middle' font-size='44' font-weight='700' fill='%23ffffff' font-family='sans-serif'%3E%E4%B8%AD%3C/text%3E%3Ctext x='124' y='103' text-anchor='middle' font-size='40' font-weight='700' fill='%23ffffff' font-family='sans-serif'%3EPT%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Crect x='22' y='28' width='68' height='124' rx='18' fill='%231d4ed8'/%3E%3Crect x='90' y='28' width='68' height='124' rx='18' fill='%23047857'/%3E%3Ctext x='56' y='103' text-anchor='middle' font-size='44' font-weight='700' fill='%23ffffff' font-family='sans-serif'%3E%E4%B8%AD%3C/text%3E%3Ctext x='124' y='103' text-anchor='middle' font-size='40' font-weight='700' fill='%23ffffff' font-family='sans-serif'%3EPT%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1a202c;
+      --muted: #5a6577;
+      --border: #dce2ec;
+      --zh: #1d4ed8;
+      --zh-bg: #eff6ff;
+      --zh-hover: #1e40af;
+      --pt: #047857;
+      --pt-bg: #ecfdf5;
+      --pt-hover: #065f46;
+      --danger: #dc2626;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top)) 20px 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    header .subtitle {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.22); }
+
+    main {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge.listening-zh { background: #dbeafe; color: #1d4ed8; }
+    .badge.listening-pt { background: #d1fae5; color: #047857; }
+    .badge.translating { background: #fef3c7; color: #b45309; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .talk-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 20px 16px;
+      color: #fff;
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s, background 0.15s, box-shadow 0.15s;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    }
+    .talk-btn small {
+      font-size: 0.82rem;
+      font-weight: 400;
+      opacity: 0.92;
+    }
+    .talk-btn:active { transform: scale(0.985); }
+    .talk-btn.zh { background: var(--zh); }
+    .talk-btn.zh:hover { background: var(--zh-hover); }
+    .talk-btn.pt { background: var(--pt); }
+    .talk-btn.pt:hover { background: var(--pt-hover); }
+    .talk-btn.recording {
+      background: var(--danger) !important;
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); }
+      70% { box-shadow: 0 0 0 12px rgba(220,38,38,0); }
+      100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+    }
+
+    .composer {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .composer textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1.08rem;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+    }
+    .composer textarea:focus { border-color: var(--zh); }
+
+    .composer-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary-zh { background: var(--zh); color: #fff; border-color: var(--zh); }
+    .btn.primary-pt { background: var(--pt); color: #fff; border-color: var(--pt); }
+    .btn.danger { color: var(--danger); border-color: #fecaca; }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .history-header h2 { font-size: 1.05rem; }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .msg {
+      border-radius: 12px;
+      padding: 14px;
+      border-left: 5px solid transparent;
+    }
+    .msg.zh-to-pt { background: var(--zh-bg); border-left-color: var(--zh); }
+    .msg.pt-to-zh { background: var(--pt-bg); border-left-color: var(--pt); }
+
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .msg-src {
+      font-size: 1.05rem;
+      color: #334155;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+    .msg-dst {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .msg-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      color: #334155;
+    }
+    .mini-btn:hover { background: #f8fafc; }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 12px;
+      font-size: 0.96rem;
+    }
+
+    /* Settings Drawer / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 14px; }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .field .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+    .checkbox-row input { width: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>中葡双向语音同传助手</h1>
+      <div class="subtitle">听葡语 (PT-BR) → 译中文 · 说中文 (ZH) → 译葡语 · 本地单文件离线记录</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" id="btnOpenSettings">⚙️ 设置 / API</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="status-bar">
+        <span class="badge" id="statusBadge">就绪 · 等待语音或输入</span>
+        <span>引擎：<strong id="engineLabel">免费公共翻译 (免Key)</strong></span>
+      </div>
+
+      <div class="controls-grid">
+        <button class="talk-btn zh" id="btnZh">
+          <span>🎤 我说中文 → 译葡语</span>
+          <small>点击开始 / 再次点击停止并翻译</small>
+        </button>
+        <button class="talk-btn pt" id="btnPt">
+          <span>🎧 听葡语 → 译中文</span>
+          <small>点击开始 / 再次点击停止并翻译</small>
+        </button>
+      </div>
+
+      <div class="composer">
+        <textarea id="inputBox" placeholder="语音识别文字会实时出现在这里，您也可以直接输入或修改，再点击下方按钮手动翻译…"></textarea>
+        <div class="composer-actions">
+          <div class="btn-row">
+            <button class="btn primary-zh" id="btnTranslateZhPt">手动翻译：中 → 葡</button>
+            <button class="btn primary-pt" id="btnTranslatePtZh">手动翻译：葡 → 中</button>
+            <button class="btn" id="btnClearInput">清空输入框</button>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkAutoSpeak" checked />
+            翻译后自动朗读
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="history-header">
+        <h2>对话记录 (<span id="historyCount">0</span>)</h2>
+        <div class="btn-row">
+          <button class="mini-btn" id="btnExport">导出 TXT</button>
+          <button class="mini-btn" id="btnClearHistory" style="color:#dc2626;">清空记录</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-state">还没有对话记录。点击上方蓝色按钮说中文，或绿色按钮听葡语即可开始。</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>同传与语音设置</h3>
+
+      <div class="field">
+        <label>翻译引擎</label>
+        <select id="cfgProvider">
+          <option value="free">免费公共翻译（无需 API Key，开箱即用）</option>
+          <option value="gemini">Gemini API（更自然、更准确，需填入 Key）</option>
+          <option value="deepseek">DeepSeek API（更自然、更准确，需填入 Key）</option>
+        </select>
+      </div>
+
+      <div class="field" id="fieldGeminiKey" style="display:none;">
+        <label>Gemini API Key</label>
+        <input type="password" id="cfgGeminiKey" placeholder="AIza..." />
+        <div class="hint">仅保存在您当前浏览器的 localStorage 中，不会上传到任何第三方服务器。</div>
+      </div>
+
+      <div class="field" id="fieldDeepseekKey" style="display:none;">
+        <label>DeepSeek API Key</label>
+        <input type="password" id="cfgDeepseekKey" placeholder="sk-..." />
+        <div class="hint">使用 deepseek-chat 模型，仅保存在本地浏览器。</div>
+      </div>
+
+      <div class="field">
+        <label>葡语朗读语速（方便听力对照）</label>
+        <select id="cfgPtRate">
+          <option value="0.75">0.75x（慢速清晰）</option>
+          <option value="0.88">0.88x（稍慢）</option>
+          <option value="1.0" selected>1.0x（正常语速）</option>
+          <option value="1.15">1.15x（稍快）</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>停顿提交方式（宽容停顿）</label>
+        <select id="cfgPauseMode">
+          <option value="manual">手动停止并翻译（推荐，不打断思考）</option>
+          <option value="3000">停顿 3 秒后自动翻译</option>
+          <option value="5000">停顿 5 秒后自动翻译</option>
+        </select>
+      </div>
+
+      <div class="btn-row" style="justify-content:flex-end; margin-top:18px;">
+        <button class="btn" id="btnCloseSettings">取消</button>
+        <button class="btn primary-zh" id="btnSaveSettings">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_CFG = 'zh_pt_interp_cfg_v1';
+    const STORAGE_HIST = 'zh_pt_interp_hist_v1';
+
+    const defaultCfg = {
+      provider: 'free',
+      geminiKey: '',
+      deepseekKey: '',
+      ptRate: 0.9,
+      pauseMode: 'manual',
+      autoSpeak: true
+    };
+
+    let cfg = loadCfg();
+    let historyItems = loadHistory();
+    let recognition = null;
+    let isRecording = false;
+    let activeDir = null; // 'zh-to-pt' | 'pt-to-zh'
+    let finalTranscript = '';
+    let pauseTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadCfg() {
+      try {
+        return { ...defaultCfg, ...JSON.parse(localStorage.getItem(STORAGE_CFG) || '{}') };
+      } catch {
+        return { ...defaultCfg };
+      }
+    }
+
+    function saveCfg() {
+      localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+      updateEngineLabel();
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_HIST) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      localStorage.setItem(STORAGE_HIST, JSON.stringify(historyItems));
+      renderHistory();
+    }
+
+    function updateEngineLabel() {
+      const map = {
+        free: '免费公共翻译 (免Key)',
+        gemini: cfg.geminiKey ? 'Gemini API (已配置)' : 'Gemini API (未填Key，回退免费)',
+        deepseek: cfg.deepseekKey ? 'DeepSeek API (已配置)' : 'DeepSeek API (未填Key，回退免费)'
+      };
+      $('engineLabel').textContent = map[cfg.provider] || map.free;
+    }
+
+    function setStatus(text, cls = '') {
+      const b = $('statusBadge');
+      b.textContent = text;
+      b.className = 'badge ' + cls;
+    }
+
+    function renderHistory() {
+      const list = $('historyList');
+      $('historyCount').textContent = historyItems.length;
+      if (!historyItems.length) {
+        list.innerHTML = '<div class="empty-state">还没有对话记录。点击上方蓝色按钮说中文，或绿色按钮听葡语即可开始。</div>';
+        return;
+      }
+      list.innerHTML = historyItems.map((item, idx) => {
+        const isZh = item.dir === 'zh-to-pt';
+        const label = isZh ? '中文 → 巴西葡语' : '巴西葡语 → 中文';
+        const dstLang = isZh ? 'pt-BR' : 'zh-CN';
+        return `
+          <div class="msg ${isZh ? 'zh-to-pt' : 'pt-to-zh'}">
+            <div class="msg-meta">
+              <strong>${label}</strong>
+              <span>${item.time}</span>
+            </div>
+            <div class="msg-src">${escapeHtml(item.src)}</div>
+            <div class="msg-dst">${escapeHtml(item.dst)}</div>
+            <div class="msg-actions">
+              <button class="mini-btn" onclick="speakText(${idx}, '${dstLang}')">🔊 朗读译文</button>
+              <button class="mini-btn" onclick="copyText(${idx})">📋 复制译文</button>
+              <button class="mini-btn" onclick="deleteItem(${idx})" style="color:#dc2626;">删除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    window.speakText = (idx, lang) => {
+      const item = historyItems[idx];
+      if (!item) return;
+      speak(item.dst, lang);
+    };
+
+    window.copyText = (idx) => {
+      const item = historyItems[idx];
+      if (!item) return;
+      navigator.clipboard?.writeText(item.dst).then(() => {
+        setStatus('已复制译文到剪贴板');
+      });
+    };
+
+    window.deleteItem = (idx) => {
+      historyItems.splice(idx, 1);
+      saveHistory();
+    };
+
+    function speak(text, lang) {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = lang.startsWith('pt') ? Number(cfg.ptRate || 1) : 1.0;
+      const voices = window.speechSynthesis.getVoices();
+      if (lang.startsWith('pt')) {
+        const ptBr = voices.find(v => /pt[-_]BR/i.test(v.lang)) || voices.find(v => /^pt/i.test(v.lang));
+        if (ptBr) u.voice = ptBr;
+      } else {
+        const zh = voices.find(v => /zh[-_]CN/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+        if (zh) u.voice = zh;
+      }
+      window.speechSynthesis.speak(u);
+    }
+
+    function initRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert('当前浏览器不支持语音识别，建议使用 Chrome 或 Edge 浏览器打开本文件。');
+        return null;
+      }
+      const r = new SR();
+      r.continuous = true;
+      r.interimResults = true;
+
+      r.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interim += transcript;
+          }
+        }
+        $('inputBox').value = (finalTranscript + interim).trim();
+
+        if (cfg.pauseMode !== 'manual') {
+          clearTimeout(pauseTimer);
+          pauseTimer = setTimeout(() => {
+            if (isRecording && $('inputBox').value.trim()) {
+              stopAndTranslate();
+            }
+          }, Number(cfg.pauseMode));
+        }
+      };
+
+      r.onerror = (e) => {
+        if (e.error !== 'no-speech' && e.error !== 'aborted') {
+          setStatus('识别提示：' + e.error);
+        }
+      };
+
+      r.onend = () => {
+        if (isRecording) {
+          try { r.start(); } catch {}
+        }
+      };
+
+      return r;
+    }
+
+    function toggleRecording(dir) {
+      if (isRecording) {
+        if (activeDir === dir) {
+          stopAndTranslate();
+        } else {
+          stopRecordingOnly();
+          startRecording(dir);
+        }
+      } else {
+        startRecording(dir);
+      }
+    }
+
+    function startRecording(dir) {
+      if (!recognition) recognition = initRecognition();
+      if (!recognition) return;
+
+      activeDir = dir;
+      finalTranscript = '';
+      $('inputBox').value = '';
+      recognition.lang = dir === 'zh-to-pt' ? 'zh-CN' : 'pt-BR';
+      isRecording = true;
+
+      try {
+        recognition.start();
+      } catch {}
+
+      $('btnZh').classList.toggle('recording', dir === 'zh-to-pt');
+      $('btnPt').classList.toggle('recording', dir === 'pt-to-zh');
+      setStatus(
+        dir === 'zh-to-pt' ? '正在听您说中文…（说完点击红色按钮停止并翻译）' : '正在听对方说葡语…（说完点击红色按钮停止并翻译）',
+        dir === 'zh-to-pt' ? 'listening-zh' : 'listening-pt'
+      );
+    }
+
+    function stopRecordingOnly() {
+      isRecording = false;
+      clearTimeout(pauseTimer);
+      try { recognition && recognition.stop(); } catch {}
+      $('btnZh').classList.remove('recording');
+      $('btnPt').classList.remove('recording');
+    }
+
+    async function stopAndTranslate() {
+      const dir = activeDir;
+      stopRecordingOnly();
+      const text = $('inputBox').value.trim();
+      if (!text) {
+        setStatus('未检测到语音文字，请重试或手动输入');
+        return;
+      }
+      await translateAndSave(text, dir);
+    }
+
+    async function translateAndSave(text, dir) {
+      setStatus('正在翻译…', 'translating');
+      try {
+        const result = await doTranslate(text, dir);
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        historyItems.unshift({ dir, src: text, dst: result, time: timeStr });
+        saveHistory();
+        setStatus('翻译完成');
+        if ($('chkAutoSpeak').checked) {
+          speak(result, dir === 'zh-to-pt' ? 'pt-BR' : 'zh-CN');
+        }
+      } catch (err) {
+        setStatus('翻译失败：' + (err.message || err));
+      }
+    }
+
+    async function doTranslate(text, dir) {
+      const isZhToPt = dir === 'zh-to-pt';
+      const prompt = isZhToPt
+        ? `请把下面这段中文自然、准确地翻译成巴西葡萄牙语（日常对话口语）。只输出译文，不要解释：\n${text}`
+        : `请把下面这段巴西葡萄牙语自然、准确地翻译成简体中文。只输出译文，不要解释：\n${text}`;
+
+      if (cfg.provider === 'gemini' && cfg.geminiKey) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+        if (!resp.ok) throw new Error('Gemini API 请求失败 (' + resp.status + ')');
+        const data = await resp.json();
+        return (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      }
+
+      if (cfg.provider === 'deepseek' && cfg.deepseekKey) {
+        const resp = await fetch('https://api.deepseek.com/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + cfg.deepseekKey
+          },
+          body: JSON.stringify({
+            model: 'deepseek-chat',
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.3
+          })
+        });
+        if (!resp.ok) throw new Error('DeepSeek API 请求失败 (' + resp.status + ')');
+        const data = await resp.json();
+        return (data.choices?.[0]?.message?.content || '').trim();
+      }
+
+      // 免费公共翻译兜底 (MyMemory)
+      const langpair = isZhToPt ? 'zh-CN|pt-BR' : 'pt-BR|zh-CN';
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(langpair)}`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error('网络翻译请求失败');
+      const data = await resp.json();
+      const translated = data?.responseData?.translatedText;
+      if (!translated) throw new Error('未返回有效译文');
+      return translated;
+    }
+
+    // 事件绑定
+    $('btnZh').addEventListener('click', () => toggleRecording('zh-to-pt'));
+    $('btnPt').addEventListener('click', () => toggleRecording('pt-to-zh'));
+
+    $('btnTranslateZhPt').addEventListener('click', () => {
+      const t = $('inputBox').value.trim();
+      if (t) translateAndSave(t, 'zh-to-pt');
+    });
+    $('btnTranslatePtZh').addEventListener('click', () => {
+      const t = $('inputBox').value.trim();
+      if (t) translateAndSave(t, 'pt-to-zh');
+    });
+    $('btnClearInput').addEventListener('click', () => {
+      finalTranscript = '';
+      $('inputBox').value = '';
+    });
+
+    $('chkAutoSpeak').checked = cfg.autoSpeak;
+    $('chkAutoSpeak').addEventListener('change', (e) => {
+      cfg.autoSpeak = e.target.checked;
+      saveCfg();
+    });
+
+    $('btnClearHistory').addEventListener('click', () => {
+      if (confirm('确定清空全部对话记录吗？')) {
+        historyItems = [];
+        saveHistory();
+      }
+    });
+
+    $('btnExport').addEventListener('click', () => {
+      if (!historyItems.length) return;
+      const lines = historyItems.slice().reverse().map(i => {
+        const tag = i.dir === 'zh-to-pt' ? '[中→葡]' : '[葡→中]';
+        return `${i.time} ${tag}\n原文：${i.src}\n译文：${i.dst}\n`;
+      }).join('\n');
+      const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `中葡同传记录_${new Date().toISOString().slice(0,10)}.txt`;
+      a.click();
+    });
+
+    // 设置弹窗
+    function syncModalFields() {
+      $('cfgProvider').value = cfg.provider;
+      $('cfgGeminiKey').value = cfg.geminiKey;
+      $('cfgDeepseekKey').value = cfg.deepseekKey;
+      $('cfgPtRate').value = String(cfg.ptRate);
+      $('cfgPauseMode').value = cfg.pauseMode;
+      toggleKeyFields();
+    }
+    function toggleKeyFields() {
+      const p = $('cfgProvider').value;
+      $('fieldGeminiKey').style.display = p === 'gemini' ? 'block' : 'none';
+      $('fieldDeepseekKey').style.display = p === 'deepseek' ? 'block' : 'none';
+    }
+    $('cfgProvider').addEventListener('change', toggleKeyFields);
+    $('btnOpenSettings').addEventListener('click', () => {
+      syncModalFields();
+      $('settingsModal').classList.add('open');
+    });
+    $('btnCloseSettings').addEventListener('click', () => {
+      $('settingsModal').classList.remove('open');
+    });
+    $('btnSaveSettings').addEventListener('click', () => {
+      cfg.provider = $('cfgProvider').value;
+      cfg.geminiKey = $('cfgGeminiKey').value.trim();
+      cfg.deepseekKey = $('cfgDeepseekKey').value.trim();
+      cfg.ptRate = Number($('cfgPtRate').value);
+      cfg.pauseMode = $('cfgPauseMode').value;
+      saveCfg();
+      $('settingsModal').classList.remove('open');
+      setStatus('设置已保存');
+    });
+
+    // 初始化
+    updateEngineLabel();
+    renderHistory();
+  </script>
+</body>
+</html>
